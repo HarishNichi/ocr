@@ -30,6 +30,7 @@ export async function performOCR(formData) {
       If a field is not found, use "Not Found".
     `;
 
+    console.log("Starting OCR with model:", modelName);
     const response = await ai.models.generateContent({
       model: modelName,
       contents: [
@@ -48,7 +49,9 @@ export async function performOCR(formData) {
       ],
     });
 
+    console.log("Gemini Response received");
     const text = response.text;
+    console.log("Extracted text:", text);
     
     // Parse the JSON from the response
     const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -56,7 +59,7 @@ export async function performOCR(formData) {
 
     return { data: jsonData };
   } catch (error) {
-    console.error("OCR Error:", error);
+    console.error("OCR Error Details:", error);
     return { error: "Failed to process image: " + error.message };
   }
 }

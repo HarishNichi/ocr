@@ -32,12 +32,24 @@ export default function Home() {
     const video = videoRef.current;
     if (!video) return;
 
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      setError("Video not ready. Please try again in a moment.");
+      return;
+    }
+
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
     
+    console.log("Capturing photo from video feed:", canvas.width, "x", canvas.height);
+
     canvas.toBlob((blob) => {
+      if (!blob) {
+        setError("Failed to capture photo from video feed.");
+        return;
+      }
+      console.log("Photo captured, blob size:", blob.size);
       const capturedFile = new File([blob], "camera-capture.jpg", { type: "image/jpeg" });
       setImage(capturedFile);
       setPreview(URL.createObjectURL(capturedFile));
@@ -47,7 +59,7 @@ export default function Home() {
       const tracks = stream.getTracks();
       tracks.forEach(track => track.stop());
       setShowCamera(false);
-    }, "image/jpeg");
+    }, "image/jpeg", 0.95);
   };
 
   const handleImageChange = (e) => {
